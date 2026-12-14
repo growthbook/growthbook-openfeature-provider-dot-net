@@ -69,8 +69,9 @@ public class GrowthBookProvider : FeatureProvider
             return attributes;
         }
 
-        // Add targeting key as userId if available
-        if (!string.IsNullOrEmpty(evaluationContext.TargetingKey))
+        // Prefer the targeting key when both it and an explicit id are provided.
+        var hasTargetingKey = !string.IsNullOrEmpty(evaluationContext.TargetingKey);
+        if (hasTargetingKey)
         {
             attributes.Add("id", evaluationContext.TargetingKey);
         }
@@ -78,9 +79,9 @@ public class GrowthBookProvider : FeatureProvider
         // Map all other attributes from the evaluation context
         foreach (var entry in evaluationContext.AsDictionary())
         {
-            if (entry.Key == "targetingKey") 
+            if (entry.Key == "targetingKey" || (entry.Key == "id" && hasTargetingKey))
             {
-                continue; // Already handled as userId
+                continue;
             }
 
             if (entry.Value.IsString)
