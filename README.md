@@ -68,6 +68,8 @@ else
 }
 ```
 
+A non-empty OpenFeature targeting key takes precedence over the context's `id` attribute when setting the GrowthBook `id`. If the targeting key is missing or empty, the provider uses the supplied `id` attribute.
+
 ## Available Flag Types
 
 This provider supports all OpenFeature evaluation types:

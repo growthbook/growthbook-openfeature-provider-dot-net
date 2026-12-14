@@ -154,6 +154,27 @@ public class GrowthBookProviderTests
         Assert.NotNull(growthBook.Attributes);
         Assert.Equal("user-123", growthBook.Attributes["id"]?.ToString());
     }
+
+    [Theory]
+    [InlineData("user-123", "user-123")]
+    [InlineData("", "user-456")]
+    public async Task ResolveBooleanValueAsync_WithIdAttribute_PrefersTargetingKeyWhenPresent(
+        string targetingKey, string expectedId)
+    {
+        var growthBook = new global::GrowthBook.GrowthBook(new global::GrowthBook.Context());
+        var provider = new GrowthBookProvider(growthBook);
+        var context = TestContextHelper.CreateContext(targetingKey, new Dictionary<string, object>
+        {
+            { "id", "user-456" },
+            { "country", "US" }
+        });
+
+        var result = await provider.ResolveBooleanValueAsync("test-flag", false, context);
+
+        Assert.Equal(ErrorType.None, result.ErrorType);
+        Assert.Equal(expectedId, growthBook.Attributes["id"]?.ToString());
+        Assert.Equal("US", growthBook.Attributes["country"]?.ToString());
+    }
     
     #endregion
     
